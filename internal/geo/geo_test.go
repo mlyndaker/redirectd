@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mlyndaker/redirectd/internal/rules"
 	"github.com/maxmind/mmdbwriter"
 	"github.com/maxmind/mmdbwriter/mmdbtype"
+	"github.com/mlyndaker/redirectd/internal/rules"
 )
 
 func TestHeadersResolver(t *testing.T) {
