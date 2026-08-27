@@ -29,8 +29,11 @@ default:
 
 ```bash
 make clickhouse-up                      # ClickHouse on :9000 with the schema loaded
-go run ./cmd/redirectd -rules rules.example.yaml
-curl -i -H 'CF-IPCountry: DE' http://localhost:8080/signup
+REDIRECTD_TRUST_PROXY_HEADERS=true go run ./cmd/redirectd -rules rules.example.yaml
+
+# -> 302 https://ca.example.com/shop/hats?size=8
+curl -i -H 'CF-IPCountry: CA' -H 'X-Forwarded-Proto: https' \
+  'http://localhost:8080/shop/hats?size=8'
 ```
 
 Configuration comes from `-config` (see `config.example.yaml`), overridden by
@@ -95,6 +98,11 @@ Two sources, tried in order: CDN/edge headers (`CF-IPCountry`,
 `X-Geo-Country` and their region/city variants), then MaxMind GeoIP2/GeoLite2
 City and ASN databases if `geo.city_db` / `geo.asn_db` are configured. Header
 lookups short-circuit the database lookup when they already answer the query.
+
+Headers only supply `country`, `region` and `city`. Rules reading any other geo
+field — `in_eu`, `continent`, `latitude`/`longitude`, `asn`, `is_anonymous` —
+require a MaxMind database; without one those fields stay zero and such rules
+never match.
 
 If no rule in the file references `geo`, the databases are never opened and no
 lookup happens per request.

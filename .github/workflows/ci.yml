@@ -11,6 +11,9 @@ jobs:
     services:
       clickhouse:
         image: clickhouse/clickhouse-server:24.8
+        # Without this the entrypoint disables network access for `default`.
+        env:
+          CLICKHOUSE_SKIP_USER_SETUP: 1
         ports:
           - 9000:9000
         options: >-

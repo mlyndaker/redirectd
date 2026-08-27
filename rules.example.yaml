@@ -10,9 +10,14 @@
 #   geo.org, geo.in_eu, geo.is_anonymous
 #   header(name), cookie(name), param(name), has_prefix(prefix)
 #
+# CDN geo headers only provide country, region and city. Every other geo field
+# needs a MaxMind database (geo.city_db / geo.asn_db); without one those fields
+# stay zero and rules reading them never match.
+#
 # Full expression language reference: https://expr-lang.org/docs/language-definition
 
 rules:
+  # Needs geo.city_db: in_eu is not available from CDN headers.
   - id: eu-storefront
     when: geo.in_eu and has_prefix("/shop")
     action:
@@ -29,6 +34,7 @@ rules:
       location_expr: '"https://" + lower(geo.country) + ".example.com" + path'
       preserve_query: true
 
+  # Needs geo.city_db (continent and longitude).
   - id: apac-latency-routing
     when: geo.continent == "AS" and geo.longitude > 100
     action:
@@ -64,6 +70,7 @@ rules:
       status: 302
       location: https://example.com/spring
 
+  # Needs geo.city_db (anonymizer flags).
   - id: block-anonymizers
     when: geo.is_anonymous
     action:
