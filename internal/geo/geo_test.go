@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cl0ckt0wer/redirectd/internal/rules"
+	"github.com/mlyndaker/redirectd/internal/rules"
 	"github.com/maxmind/mmdbwriter"
 	"github.com/maxmind/mmdbwriter/mmdbtype"
 )

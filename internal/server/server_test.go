@@ -11,10 +11,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/cl0ckt0wer/redirectd/internal/config"
-	"github.com/cl0ckt0wer/redirectd/internal/geo"
-	"github.com/cl0ckt0wer/redirectd/internal/rules"
-	"github.com/cl0ckt0wer/redirectd/internal/telemetry"
+	"github.com/mlyndaker/redirectd/internal/config"
+	"github.com/mlyndaker/redirectd/internal/geo"
+	"github.com/mlyndaker/redirectd/internal/rules"
+	"github.com/mlyndaker/redirectd/internal/telemetry"
 )
 
 type fakeSink struct {

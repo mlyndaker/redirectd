@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/cl0ckt0wer/redirectd/internal/telemetry"
+	"github.com/mlyndaker/redirectd/internal/telemetry"
 	"gopkg.in/yaml.v3"
 )
 

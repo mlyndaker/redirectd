@@ -1,4 +1,4 @@
-module github.com/cl0ckt0wer/redirectd
+module github.com/mlyndaker/redirectd
 
 go 1.25.0
 

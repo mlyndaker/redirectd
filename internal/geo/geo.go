@@ -7,7 +7,7 @@ import (
 	"net/netip"
 	"sync"
 
-	"github.com/cl0ckt0wer/redirectd/internal/rules"
+	"github.com/mlyndaker/redirectd/internal/rules"
 	maxminddb "github.com/oschwald/maxminddb-golang/v2"
 )
 
