@@ -1,0 +1,76 @@
+# Rules are evaluated top to bottom; the first match wins.
+#
+# Expression environment:
+#   method, scheme, host, path, query, ip      request basics
+#   hour, minute, weekday                      UTC clock helpers
+#   bucket                                     stable 0-99 hash of the client IP
+#   geo.country, geo.continent, geo.region,    geolocation (resolved only when
+#   geo.city, geo.postal_code, geo.time_zone,  at least one rule reads `geo`)
+#   geo.latitude, geo.longitude, geo.asn,
+#   geo.org, geo.in_eu, geo.is_anonymous
+#   header(name), cookie(name), param(name), has_prefix(prefix)
+#
+# Full expression language reference: https://expr-lang.org/docs/language-definition
+
+rules:
+  - id: eu-storefront
+    when: geo.in_eu and has_prefix("/shop")
+    action:
+      status: 302
+      location_expr: '"https://eu.example.com" + path'
+      preserve_query: true
+      headers:
+        Cache-Control: private, no-store
+
+  - id: country-storefront
+    when: geo.country in ["CA", "MX"] and has_prefix("/shop")
+    action:
+      status: 302
+      location_expr: '"https://" + lower(geo.country) + ".example.com" + path'
+      preserve_query: true
+
+  - id: apac-latency-routing
+    when: geo.continent == "AS" and geo.longitude > 100
+    action:
+      status: 307
+      location_expr: '"https://apac.example.com" + path'
+
+  # Host scoped rules are indexed by host, so requests for other hosts never
+  # evaluate them.
+  - id: legacy-domain
+    hosts: ["legacy.example.com", "*.legacy.example.com"]
+    when: 'true'
+    action:
+      status: 301
+      location_expr: '"https://www.example.com" + path'
+      preserve_query: true
+
+  - id: force-https
+    when: scheme == "http" and header("X-Forwarded-Proto") != "https"
+    action:
+      status: 301
+      location_expr: '"https://" + host + path'
+      preserve_query: true
+
+  - id: canary-10pct
+    when: bucket < 10 and has_prefix("/app")
+    action:
+      status: 302
+      location_expr: '"https://canary.example.com" + path'
+
+  - id: campaign-cookie
+    when: param("utm_campaign") == "spring" or cookie("campaign") == "spring"
+    action:
+      status: 302
+      location: https://example.com/spring
+
+  - id: block-anonymizers
+    when: geo.is_anonymous
+    action:
+      status: 302
+      location: https://example.com/verify
+
+# Optional: applied when no rule matched. Omit to return no_match_status.
+# default:
+#   status: 302
+#   location: https://www.example.com/

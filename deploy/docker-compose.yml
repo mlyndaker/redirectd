@@ -1,0 +1,49 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: redirects
+      CLICKHOUSE_USER: redirectd
+      CLICKHOUSE_PASSWORD: redirectd
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redirectd:
+    build:
+      context: ..
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      REDIRECTD_ADDR: ":8080"
+      REDIRECTD_ADMIN_ADDR: ":8081"
+      REDIRECTD_RULES: /etc/redirectd/rules.yaml
+      REDIRECTD_TRUST_PROXY_HEADERS: "true"
+      CLICKHOUSE_DSN: clickhouse://redirectd:redirectd@clickhouse:9000/redirects
+      CLICKHOUSE_TABLE: redirect_events
+      # Mount MaxMind databases and point these at them for IP based geo:
+      # REDIRECTD_GEO_CITY_DB: /var/lib/geoip/GeoLite2-City.mmdb
+      # REDIRECTD_GEO_ASN_DB: /var/lib/geoip/GeoLite2-ASN.mmdb
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    volumes:
+      - ../rules.example.yaml:/etc/redirectd/rules.yaml:ro
+      # - ./geoip:/var/lib/geoip:ro
+
+volumes:
+  clickhouse-data:

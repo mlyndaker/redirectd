@@ -1,0 +1,33 @@
+addr: ":8080"
+admin_addr: "127.0.0.1:8081"
+rules_file: rules.example.yaml
+
+# Only enable behind a proxy you control: it makes X-Forwarded-For/X-Real-IP
+# authoritative for the client IP (and therefore for geo rules), and
+# X-Forwarded-Proto authoritative for `scheme`.
+trust_proxy_headers: false
+no_match_status: 404
+
+read_header_timeout: 2s
+write_timeout: 5s
+idle_timeout: 75s
+shutdown_timeout: 10s
+log_level: info
+
+geo:
+  # CDN geo headers are consulted first; they cost nothing when present.
+  use_headers: true
+  # MaxMind GeoIP2/GeoLite2 databases. Opened only when a rule reads `geo`.
+  city_db: ""
+  asn_db: ""
+
+clickhouse:
+  # Empty DSN disables telemetry entirely.
+  dsn: "clickhouse://redirectd:redirectd@127.0.0.1:9000/redirects"
+  table: redirect_events
+  # One queue + column buffer + connection per shard.
+  shards: 2
+  queue_size: 65536
+  batch_size: 8192
+  flush_interval: 1s
+  auto_migrate: true
